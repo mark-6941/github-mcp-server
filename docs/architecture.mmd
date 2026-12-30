@@ -1,0 +1,12 @@
+flowchart LR
+  PR["Feature / PR"] --> CI["GitHub Actions CI\nBuild / SAST / SCA"]
+  CI --> SBOM["Syft SBOM\n(sbom.spdx.json)"]
+  CI --> TRIVY["Trivy Scan"]
+  CI --> REG["Registry Digest\n(Immutable)"]
+  REG -->|main push| SIGN["Cosign OIDC Sign"]
+  SIGN --> GATE["Environment Gate\nprod-approval"]
+  GATE --> ARGO["Argo CD Sync"]
+  ARGO --> DEV["DEV"]
+  ARGO --> UAT["UAT"]
+  ARGO --> SIT["SIT"]
+  ARGO --> PROD["RKE2 PROD\n(Synology CSI)"]

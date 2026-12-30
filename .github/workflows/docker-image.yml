@@ -1,0 +1,21 @@
+name: ci-security-fast
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: fs
+          format: table
+          exit-code: "0"
+  prod-gate:
+    needs: scan
+    if: github.ref == 'refs/heads/main'
+    environment: prod-approval
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Ready"
